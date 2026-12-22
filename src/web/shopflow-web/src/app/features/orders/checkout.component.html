@@ -1,0 +1,97 @@
+<a class="back-link" routerLink="/cart"><span aria-hidden="true">←</span> Back to your bag</a>
+<section class="page-heading">
+  <p class="eyebrow">ALMOST YOURS</p>
+  <h1>Checkout<span class="heading-dot">.</span></h1>
+  <p>Just the essentials. We’ll take it from here.</p>
+</section>
+
+<div class="checkout-layout">
+  <form class="checkout-form" [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+    <div class="section-title">
+      <span class="step-number">01</span>
+      <div>
+        <h2>Where should it go?</h2>
+        <p>Shipping address</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label class="form-field full">
+        <span>Full name</span>
+        <input type="text" formControlName="name" autocomplete="name" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small>Enter a name.</small>
+        }
+      </label>
+      <label class="form-field full">
+        <span>Street address</span>
+        <input type="text" formControlName="addressLine1" autocomplete="address-line1" />
+        @if (form.controls.addressLine1.touched && form.controls.addressLine1.invalid) {
+          <small>Enter a street address.</small>
+        }
+      </label>
+      <label class="form-field full">
+        <span>Apartment, suite, etc. <small class="optional">(optional)</small></span>
+        <input type="text" formControlName="addressLine2" autocomplete="address-line2" />
+      </label>
+      <label class="form-field">
+        <span>City</span>
+        <input type="text" formControlName="city" autocomplete="address-level2" />
+        @if (form.controls.city.touched && form.controls.city.invalid) {
+          <small>Enter a city.</small>
+        }
+      </label>
+      <label class="form-field">
+        <span>State / region</span>
+        <input type="text" formControlName="region" autocomplete="address-level1" />
+        @if (form.controls.region.touched && form.controls.region.invalid) {
+          <small>Enter a state or region.</small>
+        }
+      </label>
+      <label class="form-field">
+        <span>Postal code</span>
+        <input type="text" formControlName="postalCode" autocomplete="postal-code" />
+        @if (form.controls.postalCode.touched && form.controls.postalCode.invalid) {
+          <small>Enter a postal code.</small>
+        }
+      </label>
+      <label class="form-field">
+        <span>Country</span>
+        <input type="text" formControlName="country" autocomplete="country-name" />
+        @if (form.controls.country.touched && form.controls.country.invalid) {
+          <small>Enter a country.</small>
+        }
+      </label>
+    </div>
+    <button
+      class="checkout-submit"
+      type="submit"
+      [disabled]="submitting() || cart.items().length === 0"
+    >
+      {{ submitting() ? 'Placing your order…' : 'Place order' }} <span aria-hidden="true">↗</span>
+    </button>
+    <p class="secure-note">
+      <span aria-hidden="true">✦</span> This demo simulates payment securely. No payment details are
+      collected.
+    </p>
+  </form>
+
+  <aside class="summary-card">
+    <h2>
+      Your pieces <span>{{ cart.itemCount() }}</span>
+    </h2>
+    @for (line of cart.items(); track line.product.id) {
+      <div class="summary-item">
+        <span class="summary-quantity">{{ line.quantity }}</span>
+        <span class="summary-name">{{ line.product.name }}</span>
+        <span class="summary-price">{{
+          line.product.price * line.quantity | currency: line.product.currency
+        }}</span>
+      </div>
+    }
+    <div class="summary-row"><span>Shipping</span><span>On us</span></div>
+    <div class="summary-total">
+      <span>Total</span><span>{{ cart.subtotal() | currency: 'USD' }}</span>
+    </div>
+    <p class="summary-footnote">Small things, thoughtfully sent.</p>
+  </aside>
+</div>

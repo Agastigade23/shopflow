@@ -1,0 +1,202 @@
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--green);
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: clamp(38px, 8vw, 104px);
+}
+
+.detail-art {
+  position: relative;
+  display: grid;
+  aspect-ratio: 0.95;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e8ece6;
+}
+
+.detail-art[data-category='Home'] {
+  background: #f0e7dc;
+}
+
+.detail-art[data-category='Tech'] {
+  background: #e2e8e9;
+}
+
+.detail-art[data-category='Travel'] {
+  background: #e9e4dc;
+}
+
+.detail-art[data-category='Accessories'] {
+  background: #eee5e0;
+}
+
+.detail-art[data-category='Outdoors'] {
+  background: #e1e9dd;
+}
+
+.detail-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-mark {
+  display: grid;
+  width: 48%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(52, 74, 57, 0.17);
+  border-radius: 48%;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 24px 45px rgba(33, 54, 37, 0.13);
+  color: #56775f;
+  font-family: Georgia, serif;
+  font-size: clamp(75px, 10vw, 140px);
+}
+
+.art-stamp {
+  position: absolute;
+  right: 18px;
+  bottom: 15px;
+  color: rgba(41, 58, 44, 0.55);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+}
+
+h1 {
+  margin: 14px 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+
+.detail-price {
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.detail-description {
+  max-width: 390px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.stock-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 19px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5a956b;
+}
+
+.stock-dot.low-stock {
+  background: var(--coral);
+}
+
+.primary-button {
+  display: flex;
+  width: min(100%, 360px);
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background 150ms ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.primary-button:disabled {
+  background: #a6aaa2;
+  cursor: not-allowed;
+}
+
+.primary-button span {
+  font-size: 17px;
+}
+
+.detail-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 350px;
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--green);
+}
+
+.detail-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.loading-state,
+.not-found {
+  padding: 80px 0;
+  text-align: center;
+}
+
+.not-found h1 {
+  font-size: 40px;
+}
+
+.not-found a {
+  color: var(--green);
+}
+
+@media (max-width: 700px) {
+  .detail-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .detail-art {
+    max-height: 460px;
+  }
+}

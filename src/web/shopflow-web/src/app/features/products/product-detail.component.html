@@ -1,0 +1,53 @@
+<a class="back-link" routerLink="/products"
+  ><span aria-hidden="true">←</span> Back to the collection</a
+>
+
+@if (loading()) {
+  <div class="loading-state" role="status">Finding your piece…</div>
+} @else if (product(); as item) {
+  <section class="detail-layout">
+    <div class="detail-art" [attr.data-category]="item.category">
+      @if (item.imageUrl) {
+        <img [src]="item.imageUrl" [alt]="item.name" />
+      } @else {
+        <span class="detail-mark" aria-hidden="true">{{ visual(item.category) }}</span>
+      }
+      <span class="art-stamp">SHOPFLOW · SELECTED</span>
+    </div>
+    <div class="detail-copy">
+      <p class="eyebrow">{{ item.category }} · THOUGHTFULLY MADE</p>
+      <h1>{{ item.name }}</h1>
+      <p class="detail-price">{{ item.price | currency: item.currency }}</p>
+      <p class="detail-description">{{ item.description }}</p>
+      <p class="stock-note">
+        <span class="stock-dot" [class.low-stock]="item.inStock < 6"></span>
+        {{ item.inStock > 0 ? item.inStock + ' ready to ship' : 'Currently out of stock' }}
+      </p>
+      <button
+        class="primary-button"
+        type="button"
+        [disabled]="item.inStock < 1"
+        (click)="addToBag(item)"
+      >
+        {{ item.inStock < 1 ? 'Sold out' : 'Add to bag' }}
+        <span aria-hidden="true">↗</span>
+      </button>
+      <div class="detail-note">
+        <span aria-hidden="true">✦</span>
+        <p>Considered design, lasting materials, and a little joy in the everyday.</p>
+      </div>
+    </div>
+  </section>
+} @else if (loadError()) {
+  <section class="not-found" role="alert">
+    <p class="eyebrow">A SMALL PAUSE</p>
+    <h1>We couldn't load this piece.</h1>
+    <a routerLink="/products">Back to the collection</a>
+  </section>
+} @else if (notFound()) {
+  <section class="not-found">
+    <p class="eyebrow">A LITTLE DETOUR</p>
+    <h1>We couldn't find that piece.</h1>
+    <a routerLink="/products">Return to the collection</a>
+  </section>
+}

@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:8080
+@token = replace-with-a-valid-access-token
+@productId = studio-headphones
+
+### List all products
+GET {{baseUrl}}/api/catalog/products
+
+### Search and filter products
+GET {{baseUrl}}/api/catalog/products?search=studio&category=Tech
+
+### Get a product
+GET {{baseUrl}}/api/catalog/products/{{productId}}
+
+### Get a missing product
+GET {{baseUrl}}/api/catalog/products/missing-product
+
+### Create a product
+POST {{baseUrl}}/api/catalog/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Travel Mug",
+  "description": "Insulated stainless steel mug.",
+  "category": "Travel",
+  "price": 28.5,
+  "currency": "USD",
+  "imageUrl": null,
+  "inStock": 25
+}
+
+### Replace a product
+PUT {{baseUrl}}/api/catalog/products/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Studio Headphones",
+  "description": "Updated product description.",
+  "category": "Tech",
+  "price": 148,
+  "currency": "USD",
+  "imageUrl": null,
+  "inStock": 17
+}
+
+### Delete a product
+DELETE {{baseUrl}}/api/catalog/products/{{productId}}
+Authorization: Bearer {{token}}

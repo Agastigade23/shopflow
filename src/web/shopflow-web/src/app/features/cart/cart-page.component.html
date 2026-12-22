@@ -1,0 +1,95 @@
+<section class="page-heading">
+  <p class="eyebrow">YOUR EDIT</p>
+  <h1>Your bag<span class="heading-dot">.</span></h1>
+  <p>A few good things, all in one place.</p>
+</section>
+
+@if (cart.items().length === 0) {
+  <section class="empty-cart">
+    <span class="empty-bag" aria-hidden="true">⌑</span>
+    <h2>Your bag is taking a breather.</h2>
+    <p>Find something that feels just right.</p>
+    <a class="primary-button" routerLink="/products">Explore the collection</a>
+  </section>
+} @else {
+  <div class="cart-layout">
+    <section class="cart-lines" aria-label="Items in your bag">
+      @for (line of cart.items(); track line.product.id) {
+        <article class="cart-line">
+          <a
+            class="line-art"
+            [attr.data-category]="line.product.category"
+            [routerLink]="['/products', line.product.id]"
+          >
+            <span aria-hidden="true">{{
+              line.product.category === 'Tech'
+                ? '◉'
+                : line.product.category === 'Travel'
+                  ? '✳'
+                  : line.product.category === 'Outdoors'
+                    ? '↗'
+                    : line.product.category === 'Accessories'
+                      ? '◷'
+                      : '⌂'
+            }}</span>
+          </a>
+          <div class="line-details">
+            <a class="line-name" [routerLink]="['/products', line.product.id]">{{
+              line.product.name
+            }}</a>
+            <span class="line-category">{{ line.product.category }}</span>
+            <div class="quantity-control" aria-label="Quantity">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                (click)="cart.setQuantity(line.product.id, line.quantity - 1)"
+              >
+                −
+              </button>
+              <span>{{ line.quantity }}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                [disabled]="line.quantity >= line.product.inStock"
+                (click)="cart.setQuantity(line.product.id, line.quantity + 1)"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <div class="line-end">
+            <span class="line-price">{{
+              line.product.price * line.quantity | currency: line.product.currency
+            }}</span>
+            <button class="remove-button" type="button" (click)="cart.remove(line.product.id)">
+              Remove
+            </button>
+          </div>
+        </article>
+      }
+      <a class="continue-link" routerLink="/products">← Keep browsing</a>
+    </section>
+
+    <aside class="summary-card">
+      <h2>Order summary</h2>
+      <div class="summary-row">
+        <span
+          >Subtotal · {{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }}</span
+        >
+        <span>{{ cart.subtotal() | currency: 'USD' }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span class="shipping-note">Calculated at checkout</span>
+      </div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span>{{ cart.subtotal() | currency: 'USD' }}</span>
+      </div>
+      <a class="checkout-button" routerLink="/checkout"
+        >Continue to checkout <span aria-hidden="true">↗</span></a
+      >
+      <p class="secure-note"><span aria-hidden="true">✦</span> Secure checkout, easy returns.</p>
+    </aside>
+  </div>
+}

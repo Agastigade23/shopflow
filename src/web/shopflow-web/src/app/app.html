@@ -1,0 +1,43 @@
+<div class="app-shell">
+  <header class="site-header">
+    <a class="brand" routerLink="/products" aria-label="ShopFlow home">
+      <span class="brand-mark">s</span>
+      <span>shopflow<span class="brand-period">.</span></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a routerLink="/products" routerLinkActive="active">Shop</a>
+      @if (session.isAuthenticated()) {
+        <a routerLink="/orders" routerLinkActive="active">My orders</a>
+      }
+    </nav>
+
+    <div class="header-actions">
+      @if (session.user(); as user) {
+        <a class="mobile-orders" routerLink="/orders">Orders</a>
+        <span class="welcome">Hi, {{ user.name }}</span>
+        <button class="text-button sign-out" type="button" (click)="signOut()">Sign out</button>
+      } @else {
+        <a class="text-button sign-in" routerLink="/auth/login">Sign in</a>
+      }
+      <a class="cart-link" routerLink="/cart" aria-label="Shopping bag">
+        <span class="bag-icon" aria-hidden="true">⌑</span>
+        <span>Bag</span>
+        @if (cart.itemCount(); as count) {
+          <span class="cart-count">{{ count }}</span>
+        }
+      </a>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <router-outlet />
+  </main>
+
+  <footer class="site-footer">
+    <span>Thoughtful things, made for every day.</span>
+    <span>© ShopFlow</span>
+  </footer>
+
+  <app-toast-host />
+</div>

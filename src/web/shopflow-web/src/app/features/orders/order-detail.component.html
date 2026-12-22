@@ -1,0 +1,107 @@
+<a class="back-link" routerLink="/orders"><span aria-hidden="true">←</span> Back to all orders</a>
+
+@if (loading() && !order()) {
+  <div class="loading-state" role="status">Finding your order…</div>
+} @else if (loadError()) {
+  <section class="orders-empty" role="alert">
+    <h2>We couldn't load this order.</h2>
+    <p>Check your connection, or return to your order history.</p>
+    <a routerLink="/orders">Return to your orders</a>
+  </section>
+} @else if (order(); as currentOrder) {
+  <section class="order-detail-heading">
+    <div>
+      <p class="eyebrow">THANK YOU FOR CHOOSING WELL</p>
+      <h1>Order placed<span class="heading-dot">.</span></h1>
+      <p class="order-reference">
+        Order #{{ currentOrder.id.slice(0, 8).toUpperCase() }} ·
+        {{ currentOrder.createdAt | date: 'MMMM d, y' }}
+      </p>
+    </div>
+    <span
+      class="status-pill large"
+      [class.status--completed]="currentOrder.status === 'Completed'"
+      [class.status--failed]="currentOrder.status === 'Failed'"
+    >
+      {{ currentOrder.status }}
+    </span>
+  </section>
+
+  <section class="status-card">
+    <div class="status-illustration" aria-hidden="true">✦</div>
+    <div class="status-copy">
+      @if (currentOrder.status === 'Completed') {
+        <h2>All set. Your order is confirmed.</h2>
+        <p>We’ve finished the demo payment step. Your carefully chosen pieces are ready to go.</p>
+      } @else if (currentOrder.status === 'Failed') {
+        <h2>We couldn’t complete that order.</h2>
+        <p>
+          Your demo payment was not approved. Your bag is still available if you’d like to try
+          again.
+        </p>
+      } @else {
+        <h2>
+          {{
+            currentOrder.status === 'Pending'
+              ? 'We’ve got your order.'
+              : 'Getting everything ready.'
+          }}
+        </h2>
+        <p>
+          {{
+            currentOrder.status === 'Pending'
+              ? 'Your order is in the queue. We’ll update this page as it moves along.'
+              : 'The payment step is in progress. This page will refresh automatically.'
+          }}
+        </p>
+      }
+      @if (currentOrder.status === 'Pending' || currentOrder.status === 'Processing') {
+        <span class="live-status"><span class="pulse-dot"></span> Live order updates</span>
+      } @else if (currentOrder.status === 'Failed') {
+        <a class="retry-link" routerLink="/products">Back to the collection</a>
+      }
+    </div>
+  </section>
+
+  <div class="order-detail-grid">
+    <section class="order-items-panel">
+      <h2>
+        Your pieces <span>{{ currentOrder.items.length }}</span>
+      </h2>
+      @for (item of currentOrder.items; track item.productId) {
+        <div class="detail-item">
+          <span class="detail-item-art" aria-hidden="true">✦</span>
+          <div class="detail-item-copy">
+            <span class="detail-item-name">{{ item.name }}</span>
+            <span class="detail-item-quantity">Qty {{ item.quantity }}</span>
+          </div>
+          <span class="detail-item-price">{{
+            item.lineTotal | currency: currentOrder.currency
+          }}</span>
+        </div>
+      }
+    </section>
+    <aside class="shipping-panel">
+      <h2>Sending it to</h2>
+      <p>{{ currentOrder.shippingAddress.name }}</p>
+      <p>{{ currentOrder.shippingAddress.addressLine1 }}</p>
+      @if (currentOrder.shippingAddress.addressLine2) {
+        <p>{{ currentOrder.shippingAddress.addressLine2 }}</p>
+      }
+      <p>
+        {{ currentOrder.shippingAddress.city }}, {{ currentOrder.shippingAddress.region }}
+        {{ currentOrder.shippingAddress.postalCode }}
+      </p>
+      <p>{{ currentOrder.shippingAddress.country }}</p>
+      <div class="order-total-row">
+        <span>Order total</span
+        ><strong>{{ currentOrder.total | currency: currentOrder.currency }}</strong>
+      </div>
+    </aside>
+  </div>
+} @else {
+  <section class="orders-empty">
+    <h2>We couldn't find that order.</h2>
+    <a routerLink="/orders">Return to your orders</a>
+  </section>
+}

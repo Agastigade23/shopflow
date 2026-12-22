@@ -1,0 +1,104 @@
+<section class="shop-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">THE EVERYDAY EDIT · 2026</p>
+    <h1>Good things,<br /><em>well chosen.</em></h1>
+    <p class="hero-description">
+      Useful, beautiful pieces made to earn their place in your everyday.
+    </p>
+    <a class="hero-link" href="#collection"
+      >Explore the collection <span aria-hidden="true">↓</span></a
+    >
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <span class="sun-disc"></span>
+    <span class="hero-object hero-object--one">⌂</span>
+    <span class="hero-object hero-object--two">◉</span>
+    <span class="hero-object hero-object--three">✳</span>
+    <span class="hero-art-caption">MADE FOR THE MOMENT</span>
+  </div>
+</section>
+
+<section id="collection" class="collection">
+  <div class="collection-heading">
+    <div>
+      <p class="eyebrow">CURATED FOR YOU</p>
+      <h2>Find your next favorite</h2>
+    </div>
+    <label class="search-box">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <span class="visually-hidden">Search products</span>
+      <input
+        type="search"
+        placeholder="Search the collection"
+        [value]="search()"
+        (input)="updateSearch($event)"
+      />
+    </label>
+  </div>
+
+  <div class="category-list" aria-label="Filter by category">
+    @for (category of categories; track category) {
+      <button
+        type="button"
+        [class.selected]="selectedCategory() === category"
+        [attr.aria-pressed]="selectedCategory() === category"
+        (click)="chooseCategory(category)"
+      >
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state" role="status">Finding the good stuff…</div>
+  } @else if (loadError()) {
+    <div class="empty-state" role="alert">
+      <h3>We couldn't load the collection.</h3>
+      <p>Check your connection and give it another try.</p>
+      <button class="retry-button" type="button" (click)="tryAgain()">Try again</button>
+    </div>
+  } @else if (products().length === 0) {
+    <div class="empty-state">
+      <span class="empty-mark" aria-hidden="true">⌕</span>
+      <h3>No pieces found</h3>
+      <p>Try a different search or category.</p>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (product of products(); track product.id) {
+        <article class="product-card">
+          <a
+            class="product-art"
+            [attr.data-category]="product.category"
+            [routerLink]="['/products', product.id]"
+          >
+            @if (product.imageUrl) {
+              <img [src]="product.imageUrl" [alt]="product.name" loading="lazy" />
+            } @else {
+              <span class="product-mark" aria-hidden="true">{{ visual(product.category) }}</span>
+            }
+            <span class="art-caption">{{ product.category }}</span>
+          </a>
+          <div class="product-info">
+            <div>
+              <a class="product-name" [routerLink]="['/products', product.id]">{{
+                product.name
+              }}</a>
+              <p class="product-category">{{ product.category }}</p>
+            </div>
+            <span class="product-price">{{ product.price | currency: product.currency }}</span>
+          </div>
+          <button
+            class="quick-add"
+            type="button"
+            [disabled]="product.inStock < 1"
+            (click)="addToBag(product)"
+          >
+            {{ product.inStock < 1 ? 'Sold out' : 'Add to bag' }}
+            <span aria-hidden="true">+</span>
+          </button>
+        </article>
+      }
+    </div>
+  }
+</section>

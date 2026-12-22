@@ -1,0 +1,49 @@
+@gateway = http://localhost:8080
+@identity = http://localhost:8081
+@email = identity-test@example.com
+@password = ValidPassw0rd!
+@accessToken = replace-after-register
+@refreshToken = replace-after-register
+
+### OpenID metadata
+GET {{identity}}/.well-known/openid-configuration
+
+### Register
+POST {{gateway}}/api/identity/auth/register
+Content-Type: application/json
+
+{
+  "name": "ShopFlow User",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login
+POST {{gateway}}/api/identity/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Current account
+GET {{gateway}}/api/identity/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Rotate refresh token
+POST {{gateway}}/api/identity/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Invalid credentials
+POST {{gateway}}/api/identity/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "wrong-password"
+}

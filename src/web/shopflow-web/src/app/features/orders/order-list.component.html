@@ -1,0 +1,49 @@
+<section class="page-heading">
+  <p class="eyebrow">THE GOOD THINGS ARE ON THEIR WAY</p>
+  <h1>Your orders<span class="heading-dot">.</span></h1>
+  <p>Every order, right where you left it.</p>
+</section>
+
+@if (loading()) {
+  <div class="loading-state" role="status">Gathering your orders…</div>
+} @else if (loadError()) {
+  <section class="orders-empty" role="alert">
+    <h2>We couldn't load your orders.</h2>
+    <p>Check your connection and try again.</p>
+    <button class="checkout-submit" type="button" (click)="tryAgain()">Try again</button>
+  </section>
+} @else if (orders().length === 0) {
+  <section class="orders-empty">
+    <span aria-hidden="true">✦</span>
+    <h2>Your next favorite is out there.</h2>
+    <p>Orders you place will show up here.</p>
+    <a class="checkout-submit" routerLink="/products">Browse the collection</a>
+  </section>
+} @else {
+  <section class="order-list" aria-label="Order history">
+    @for (order of orders(); track order.id) {
+      <a class="order-card" [routerLink]="['/orders', order.id]">
+        <div class="order-top">
+          <span class="order-number">ORDER #{{ order.id.slice(0, 8).toUpperCase() }}</span>
+          <span
+            class="status-pill"
+            [class.status--completed]="order.status === 'Completed'"
+            [class.status--failed]="order.status === 'Failed'"
+          >
+            {{ order.status }}
+          </span>
+        </div>
+        <div class="order-bottom">
+          <div>
+            <p class="order-date">{{ order.createdAt | date: 'MMMM d, y' }}</p>
+            <p class="order-items">
+              {{ order.items.length }} {{ order.items.length === 1 ? 'piece' : 'pieces' }}
+            </p>
+          </div>
+          <span class="order-total">{{ order.total | currency: order.currency }}</span>
+          <span class="order-arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+    }
+  </section>
+}

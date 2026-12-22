@@ -1,0 +1,219 @@
+name: shopflow
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: src/gateway/ShopFlow.Gateway/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      Jwt__Authority: ${JWT_AUTHORITY:-http://identity:8080}
+      Jwt__Audience: ${JWT_AUDIENCE:-shopflow.api}
+      Jwt__RequireHttpsMetadata: ${JWT_REQUIRE_HTTPS_METADATA:-false}
+    depends_on:
+      identity:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  identity:
+    build:
+      context: .
+      dockerfile: src/services/identity/Identity.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__IdentityDb: Host=postgres;Port=5432;Database=identity;Username=${POSTGRES_USER:-shopflow};Password=${POSTGRES_PASSWORD:-shopflow_dev_only}
+      Jwt__Issuer: ${JWT_AUTHORITY:-http://identity:8080}
+      Jwt__Audience: ${JWT_AUDIENCE:-shopflow.api}
+      Jwt__SigningKeyPath: ${JWT_SIGNING_KEY_PATH:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${IDENTITY_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  catalog:
+    build:
+      context: .
+      dockerfile: src/services/catalog/Catalog.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__CatalogDb: Host=postgres;Port=5432;Database=catalog;Username=${POSTGRES_USER:-shopflow};Password=${POSTGRES_PASSWORD:-shopflow_dev_only}
+      ConnectionStrings__Redis: redis:6379
+      Cache__ProductTtlSeconds: ${CATALOG_CACHE_TTL_SECONDS:-300}
+      Jwt__Authority: ${JWT_AUTHORITY:-http://identity:8080}
+      Jwt__Audience: ${JWT_AUDIENCE:-shopflow.api}
+      Jwt__RequireHttpsMetadata: ${JWT_REQUIRE_HTTPS_METADATA:-false}
+    depends_on:
+      identity:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CATALOG_PORT:-8082}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  order:
+    build:
+      context: .
+      dockerfile: src/services/order/Order.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__OrderDb: Host=postgres;Port=5432;Database=orders;Username=${POSTGRES_USER:-shopflow};Password=${POSTGRES_PASSWORD:-shopflow_dev_only}
+      Catalog__GatewayBaseUrl: http://gateway:8080/api/
+      Jwt__Authority: ${JWT_AUTHORITY:-http://identity:8080}
+      Jwt__Audience: ${JWT_AUDIENCE:-shopflow.api}
+      Jwt__RequireHttpsMetadata: ${JWT_REQUIRE_HTTPS_METADATA:-false}
+      Messaging__Provider: RabbitMq
+      Messaging__RabbitMqHost: rabbitmq
+      Messaging__RabbitMqPort: 5672
+      Messaging__RabbitMqVirtualHost: /
+      Messaging__RabbitMqUsername: ${RABBITMQ_DEFAULT_USER:-shopflow}
+      Messaging__RabbitMqPassword: ${RABBITMQ_DEFAULT_PASS:-shopflow_dev_only}
+    depends_on:
+      gateway:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ORDER_PORT:-8083}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  payment:
+    build:
+      context: .
+      dockerfile: src/services/payment/Payment.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PaymentDb: Host=postgres;Port=5432;Database=payments;Username=${POSTGRES_USER:-shopflow};Password=${POSTGRES_PASSWORD:-shopflow_dev_only}
+      Messaging__Provider: RabbitMq
+      Messaging__RabbitMqHost: rabbitmq
+      Messaging__RabbitMqPort: 5672
+      Messaging__RabbitMqVirtualHost: /
+      Messaging__RabbitMqUsername: ${RABBITMQ_DEFAULT_USER:-shopflow}
+      Messaging__RabbitMqPassword: ${RABBITMQ_DEFAULT_PASS:-shopflow_dev_only}
+      Payment__Simulation__FailureRate: ${PAYMENT_FAILURE_RATE:-0}
+      Payment__Simulation__DeclineAboveAmount: ${PAYMENT_DECLINE_ABOVE_AMOUNT:-10000}
+      Payment__Simulation__ProcessingDelayMs: ${PAYMENT_PROCESSING_DELAY_MS:-250}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PAYMENT_PORT:-8084}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  notification:
+    build:
+      context: .
+      dockerfile: src/services/notification/Notification.Worker/Dockerfile
+    restart: unless-stopped
+    environment:
+      Messaging__Provider: RabbitMq
+      Messaging__RabbitMqHost: rabbitmq
+      Messaging__RabbitMqPort: 5672
+      Messaging__RabbitMqVirtualHost: /
+      Messaging__RabbitMqUsername: ${RABBITMQ_DEFAULT_USER:-shopflow}
+      Messaging__RabbitMqPassword: ${RABBITMQ_DEFAULT_PASS:-shopflow_dev_only}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shopflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shopflow_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-shopflow}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-shopflow_dev_only}
+    ports:
+      - "127.0.0.1:${RABBITMQ_AMQP_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:

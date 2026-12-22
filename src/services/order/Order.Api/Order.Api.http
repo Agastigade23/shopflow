@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:8080
+@token = replace-with-access-token
+@orderId = replace-with-order-id
+
+### List the current user's orders
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{token}}
+
+### Create an order
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productId": "studio-headphones", "quantity": 1 }
+  ],
+  "shippingAddress": {
+    "name": "Alex Morgan",
+    "addressLine1": "100 Main Street",
+    "addressLine2": "Apt 4",
+    "city": "Seattle",
+    "region": "WA",
+    "postalCode": "98101",
+    "country": "US"
+  }
+}
+
+### Get an order by ID
+GET {{baseUrl}}/api/orders/{{orderId}}
+Authorization: Bearer {{token}}
