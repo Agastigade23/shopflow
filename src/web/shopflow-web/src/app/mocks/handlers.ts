@@ -102,6 +102,7 @@ const products: Product[] = [
 const demoUser: MockUser = {
   id: 'demo-user',
   name: 'Alex Morgan',
+  username: 'alex',
   email: 'demo@shopflow.local',
   password: 'demo123',
 };
@@ -202,6 +203,7 @@ export const handlers = [
     const user: MockUser = {
       id: crypto.randomUUID(),
       name: payload.name.trim(),
+      username: payload.username?.trim(),
       email: payload.email.trim().toLowerCase(),
       password: payload.password,
     };
@@ -211,19 +213,28 @@ export const handlers = [
   }),
 
   http.post('/api/identity/auth/login', async ({ request }) => {
-    const payload = (await request.json()) as { email?: string; password?: string };
-    if (typeof payload.email !== 'string' || typeof payload.password !== 'string') {
+    const payload = (await request.json()) as { username?: string; email?: string; password?: string };
+    const identifier = (payload.username ?? payload.email ?? '').trim().toLowerCase();
+    if (!identifier || typeof payload.password !== 'string') {
       return problem(400, 'Invalid login', 'Email and password are required.');
     }
 
     const user = readState<MockUser[]>(usersKey, [demoUser]).find(
       (item) =>
-        item.email.toLowerCase() === payload.email!.trim().toLowerCase() &&
+        (item.username?.toLowerCase() === identifier || item.email.toLowerCase() === identifier) &&
         item.password === payload.password,
     );
     return user
       ? HttpResponse.json(toAuthResponse(user))
       : problem(401, 'Invalid credentials', 'Check your email and password, then try again.');
+  }),
+
+  http.get('/api/orders/shipping-address', ({ request }) => {
+    const user = authenticatedUser(request);
+    if (!user) return problem(401, 'Unauthorized', 'Sign in to view your address.');
+    const latest = refreshedOrders().filter((order) => order.userId === user.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    return latest ? HttpResponse.json(latest.shippingAddress) : new HttpResponse(null, { status: 204 });
   }),
 
   http.get('/api/orders', ({ request }) => {

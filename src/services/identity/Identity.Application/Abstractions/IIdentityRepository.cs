@@ -4,6 +4,7 @@ namespace Identity.Application.Abstractions;
 
 public interface IIdentityRepository
 {
+    Task<User?> FindByNormalizedUsernameAsync(string username, CancellationToken cancellationToken);
     Task<User?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken);
 
     Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken);

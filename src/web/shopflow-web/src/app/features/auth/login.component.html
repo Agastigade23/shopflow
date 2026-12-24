@@ -12,15 +12,15 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label class="form-field">
-        <span>Email address</span>
+        <span>Username</span>
         <input
-          type="email"
-          formControlName="email"
-          autocomplete="email"
-          placeholder="you@example.com"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="Your username"
         />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <small>Enter a valid email address.</small>
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <small>Enter your username.</small>
         }
       </label>
       <label class="form-field">
@@ -43,7 +43,7 @@
 
     <p class="auth-switch">New to ShopFlow? <a routerLink="/auth/register">Create an account</a></p>
     <p class="demo-hint">
-      Demo account: <strong>demo@shopflow.local</strong> · <strong>demo123</strong>
+      Use the username selected when creating your account.
     </p>
   </div>
 </section>

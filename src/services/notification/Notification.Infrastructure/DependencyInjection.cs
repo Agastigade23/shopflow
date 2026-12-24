@@ -17,8 +17,8 @@ public static class DependencyInjection
     {
         services.AddMemoryCache();
         services.AddSingleton<IProcessedEventStore, InMemoryProcessedEventStore>();
-        services.AddSingleton<INotificationSender, LogNotificationSender>();
-
+        services.AddHttpClient();
+        services.AddSingleton<INotificationSender, ExternalNotificationSender>();
         // Consumer class names must stay unique across services: MassTransit derives the queue name
         // from them, and two services sharing a queue would split events instead of each receiving all.
         services.AddShopFlowMessaging(configuration, registration =>

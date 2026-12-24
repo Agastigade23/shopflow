@@ -10,18 +10,20 @@ export interface Product {
 }
 
 export interface AuthUser {
+  username?: string;
   id: string;
   name: string;
   email: string;
 }
 
 export interface LoginRequest {
-  email: string;
+  username: string;
   password: string;
 }
 
 export interface RegisterRequest extends LoginRequest {
   name: string;
+  email: string;
 }
 
 export interface AuthResponse {

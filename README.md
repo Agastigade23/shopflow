@@ -4,7 +4,7 @@ ShopFlow is a learning e-commerce system planned as an Angular application and a
 
 ## Status
 
-Phases 1 to 4 and the Identity, Catalog, and Order services in Phase 5 are complete. Payment and Notification are still pending. See `.github/agents/microservices.agent.md` for the phased build plan.
+Phases 1 to 4 and the Identity, Catalog, Order, Payment, and Notification services in Phase 5 are implemented. Remaining verification work includes two RabbitMQ integration tests: Order outbox delivery after broker restart and Payment poison-message error routing. See `.github/agents/microservices.agent.md` for the phased build plan.
 
 ## Prerequisites
 

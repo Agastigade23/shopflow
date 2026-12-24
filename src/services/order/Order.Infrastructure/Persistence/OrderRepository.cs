@@ -6,6 +6,10 @@ namespace Order.Infrastructure.Persistence;
 
 public sealed class OrderRepository(OrderDbContext dbContext) : IOrderRepository
 {
+    public Task<Order.Domain.Order?> GetLatestByUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        dbContext.Orders.AsNoTracking().Where(order => order.UserId == userId)
+            .OrderByDescending(order => order.CreatedAt).FirstOrDefaultAsync(cancellationToken);
+
     public void Add(Order.Domain.Order order) => dbContext.Orders.Add(order);
 
     public async Task<IReadOnlyList<Order.Domain.Order>> ListByUserAsync(

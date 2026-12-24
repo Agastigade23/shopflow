@@ -63,18 +63,43 @@ public sealed class OrderCreatedConsumerIntegrationTests(PaymentApiFixture fixtu
         var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes("payment_tests:payment_tests"));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
         var deadline = DateTime.UtcNow.AddSeconds(90);
+        var observedQueues = Array.Empty<string>();
 
         while (DateTime.UtcNow < deadline)
         {
-            using var response = await client.GetAsync("/api/queues/%2F");
+            using var response = await client.GetAsync("/api/queues");
             response.EnsureSuccessStatusCode();
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            observedQueues = document.RootElement.EnumerateArray()
+                .Select(queue =>
+                {
+                    var vhost = queue.TryGetProperty("vhost", out var vhostElement)
+                        ? vhostElement.GetString()
+                        : null;
+                    var name = queue.TryGetProperty("name", out var nameElement)
+                        ? nameElement.GetString()
+                        : null;
+                    var messages = queue.TryGetProperty("messages", out var messagesElement)
+                        ? messagesElement.GetInt32()
+                        : 0;
+                    return $"{vhost ?? "<unknown>"}/{name ?? "<unknown>"} ({messages})";
+                })
+                .ToArray();
             var errorQueueHasMessage = document.RootElement.EnumerateArray().Any(queue =>
             {
-                var name = queue.GetProperty("name").GetString();
-                return name is not null &&
+                var vhost = queue.TryGetProperty("vhost", out var vhostElement)
+                    ? vhostElement.GetString()
+                    : null;
+                var name = queue.TryGetProperty("name", out var nameElement)
+                    ? nameElement.GetString()
+                    : null;
+                var messages = queue.TryGetProperty("messages", out var messagesElement)
+                    ? messagesElement.GetInt32()
+                    : 0;
+                return vhost == "/" &&
+                    name is not null &&
                     name.EndsWith("_error", StringComparison.OrdinalIgnoreCase) &&
-                    queue.GetProperty("messages").GetInt32() > 0;
+                    messages > 0;
             });
             if (errorQueueHasMessage)
             {
@@ -84,7 +109,7 @@ public sealed class OrderCreatedConsumerIntegrationTests(PaymentApiFixture fixtu
             await Task.Delay(500);
         }
 
-        Assert.Fail("RabbitMQ did not route the poison event to an error queue.");
+        Assert.Fail($"RabbitMQ did not route the poison event to an error queue. Queues: {string.Join(", ", observedQueues)}");
     }
 
     private static OrderCreated NewOrder(decimal total) => new()

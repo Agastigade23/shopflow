@@ -10,5 +10,14 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     }
+  },
+  "environmentVariables": {
+    "ASPNETCORE_ENVIRONMENT": "Development",
+    "Messaging__Provider": "RabbitMq",
+    "Messaging__RabbitMqHost": "localhost",
+    "Messaging__RabbitMqPort": "5672",
+    "Messaging__RabbitMqVirtualHost": "/",
+    "Messaging__RabbitMqUsername": "shopflow",
+    "Messaging__RabbitMqPassword": "shopflow_dev_only"
   }
 }

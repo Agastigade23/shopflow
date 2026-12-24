@@ -9,6 +9,9 @@ namespace Identity.Infrastructure.Persistence;
 
 public sealed class IdentityRepository(IdentityDbContext dbContext) : IIdentityRepository
 {
+    public Task<User?> FindByNormalizedUsernameAsync(string username, CancellationToken cancellationToken) =>
+        dbContext.Users.AsNoTracking().SingleOrDefaultAsync(user => user.NormalizedUsername == username, cancellationToken);
+
     public Task<User?> FindByNormalizedEmailAsync(
         string normalizedEmail,
         CancellationToken cancellationToken) =>
@@ -34,6 +37,15 @@ public sealed class IdentityRepository(IdentityDbContext dbContext) : IIdentityR
         catch (DbUpdateException exception) when (IsEmailUniqueViolation(exception))
         {
             throw new EmailAlreadyRegisteredException();
+        }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "ux_users_normalized_username"
+            })
+        {
+            throw new UsernameAlreadyRegisteredException();
         }
     }
 

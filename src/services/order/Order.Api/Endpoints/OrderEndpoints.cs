@@ -10,6 +10,13 @@ public static class OrderEndpoints
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var orders = endpoints.MapGroup("/orders").WithTags("Orders");
+        orders.MapGet("/shipping-address", async (ClaimsPrincipal principal, IOrderRepository repository,
+            CancellationToken cancellationToken) =>
+        {
+            if (!TryGetUserId(principal, out var userId)) return Results.Unauthorized();
+            var order = await repository.GetLatestByUserAsync(userId, cancellationToken);
+            return order is null ? Results.NoContent() : Results.Ok(order.ShippingAddress);
+        }).RequireAuthorization();
         orders.MapGet(
                 "/",
                 async Task<Results<Ok<IReadOnlyList<OrderResponse>>, UnauthorizedHttpResult>>(

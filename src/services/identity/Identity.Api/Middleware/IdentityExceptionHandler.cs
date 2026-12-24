@@ -15,6 +15,8 @@ public sealed class IdentityExceptionHandler(
     {
         var (statusCode, title, detail) = exception switch
         {
+            UsernameAlreadyRegisteredException =>
+                (StatusCodes.Status409Conflict, "Username already registered", "Choose a different username."),
             EmailAlreadyRegisteredException =>
                 (StatusCodes.Status409Conflict, "Email already registered",
                     "Sign in or use a different email address."),

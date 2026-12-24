@@ -132,6 +132,8 @@ services:
       Payment__Simulation__FailureRate: ${PAYMENT_FAILURE_RATE:-0}
       Payment__Simulation__DeclineAboveAmount: ${PAYMENT_DECLINE_ABOVE_AMOUNT:-10000}
       Payment__Simulation__ProcessingDelayMs: ${PAYMENT_PROCESSING_DELAY_MS:-250}
+      Payment__Simulation__TestMode: ${PAYMENT_TEST_MODE:-true}
+      Payment__Simulation__TestModeProviderFee: ${PAYMENT_TEST_MODE_PROVIDER_FEE:-0}
     depends_on:
       postgres:
         condition: service_healthy
@@ -158,6 +160,22 @@ services:
       Messaging__RabbitMqVirtualHost: /
       Messaging__RabbitMqUsername: ${RABBITMQ_DEFAULT_USER:-shopflow}
       Messaging__RabbitMqPassword: ${RABBITMQ_DEFAULT_PASS:-shopflow_dev_only}
+      Notifications__Dummy__EmailEnabled: ${NOTIFICATIONS_DUMMY_EMAIL_ENABLED:-true}
+      Notifications__Dummy__SmsEnabled: ${NOTIFICATIONS_DUMMY_SMS_ENABLED:-true}
+      Notifications__Dummy__EmailDomain: ${NOTIFICATIONS_DUMMY_EMAIL_DOMAIN:-example.test}
+      Notifications__Dummy__SmsNumberPrefix: ${NOTIFICATIONS_DUMMY_SMS_PREFIX:-+1555}
+      Notifications__Dummy__SampleEmail: ${NOTIFICATIONS_DUMMY_SAMPLE_EMAIL:-shopflow-test@example.test}
+      Notifications__Dummy__SampleSmsNumber: ${NOTIFICATIONS_DUMMY_SAMPLE_SMS:-+15550101010}
+      Notifications__Provider: ${NOTIFICATIONS_PROVIDER:-Dummy}
+      Notifications__Brevo__ApiKey: ${BREVO_API_KEY:-}
+      Notifications__Brevo__EmailEndpoint: ${BREVO_EMAIL_ENDPOINT:-https://api.brevo.com/v3/smtp/email}
+      Notifications__Brevo__SmsEndpoint: ${BREVO_SMS_ENDPOINT:-https://api.brevo.com/v3/transactionalSMS/send}
+      Notifications__Brevo__SenderEmail: ${BREVO_SENDER_EMAIL:-}
+      Notifications__Brevo__SenderName: ${BREVO_SENDER_NAME:-ShopFlow}
+      Notifications__Brevo__RecipientEmail: ${BREVO_RECIPIENT_EMAIL:-}
+      Notifications__Brevo__RecipientSmsNumber: ${BREVO_RECIPIENT_SMS:-}
+      Notifications__Brevo__SmsSender: ${BREVO_SMS_SENDER:-ShopFlow}
+      Notifications__Brevo__SmsEnabled: ${BREVO_SMS_ENABLED:-false}
     depends_on:
       rabbitmq:
         condition: service_healthy

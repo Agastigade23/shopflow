@@ -1,0 +1,6 @@
+{
+  "apiBaseUrl": "http://127.0.0.1:8080/api",
+  "catalogApiBaseUrl": "http://127.0.0.1:8080/api",
+  "identityApiBaseUrl": "http://127.0.0.1:8080/api",
+  "enableMocks": false
+}

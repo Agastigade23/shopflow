@@ -14,6 +14,12 @@
         <p>Shipping address</p>
       </div>
     </div>
+    @if (loadingAddress()) {
+      <p>Loading your saved address…</p>
+    }
+    @if (addressLoadError()) {
+      <p>Could not load your saved address. Refresh the page to try again.</p>
+    }
     <div class="form-grid">
       <label class="form-field full">
         <span>Full name</span>
@@ -65,7 +71,7 @@
     <button
       class="checkout-submit"
       type="submit"
-      [disabled]="submitting() || cart.items().length === 0"
+      [disabled]="submitting() || loadingAddress() || addressLoadError() || cart.items().length === 0"
     >
       {{ submitting() ? 'Placing your order…' : 'Place order' }} <span aria-hidden="true">↗</span>
     </button>

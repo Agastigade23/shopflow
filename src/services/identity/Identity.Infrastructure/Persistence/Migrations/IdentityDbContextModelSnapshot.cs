@@ -88,6 +88,10 @@ namespace Identity.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Username").IsRequired().HasMaxLength(254).HasColumnType("character varying(254)");
+                    b.Property<string>("NormalizedUsername").IsRequired().HasMaxLength(254).HasColumnType("character varying(254)");
+                    b.HasIndex("NormalizedUsername").IsUnique().HasDatabaseName("ux_users_normalized_username");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")

@@ -28,6 +28,10 @@ public sealed class IdentityService(
 
         var now = timeProvider.GetUtcNow();
         var user = User.Create(Guid.NewGuid(), request.Name.Trim(), email, normalizedEmail, now);
+        var username = request.Username?.Trim() ?? $"user_{user.Id:N}";
+        if (await repository.FindByNormalizedUsernameAsync(username.ToUpperInvariant(), cancellationToken) is not null)
+            throw new UsernameAlreadyRegisteredException();
+        user.SetUsername(username);
         user.SetPasswordHash(passwordHashing.HashPassword(user, request.Password));
 
         var (rawToken, refreshToken) = CreateRefreshToken(user.Id, now);
@@ -40,8 +44,10 @@ public sealed class IdentityService(
         LoginRequest request,
         CancellationToken cancellationToken)
     {
-        var normalizedEmail = request.Email.Trim().ToUpperInvariant();
-        var user = await repository.FindByNormalizedEmailAsync(normalizedEmail, cancellationToken);
+        var identifier = (request.Username ?? request.Email ?? string.Empty).Trim().ToUpperInvariant();
+        var user = request.Username is not null && !identifier.Contains('@')
+            ? await repository.FindByNormalizedUsernameAsync(identifier, cancellationToken)
+            : await repository.FindByNormalizedEmailAsync(identifier, cancellationToken);
         if (!passwordHashing.VerifyPassword(user, request.Password) || user is null)
         {
             throw new InvalidCredentialsException();
@@ -127,5 +133,5 @@ public sealed class IdentityService(
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawToken)));
 
     private static AuthUserResponse ToResponse(User user) =>
-        new(user.Id, user.Name, user.Email);
+        new(user.Id, user.Name, user.Email, user.Username);
 }

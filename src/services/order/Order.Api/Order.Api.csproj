@@ -19,6 +19,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>51cb7f8d-83b7-45e2-a8f2-df7fac3c6856</UserSecretsId>
   </PropertyGroup>
 
 </Project>

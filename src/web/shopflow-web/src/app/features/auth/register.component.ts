@@ -18,6 +18,7 @@ export class RegisterComponent {
   protected readonly submitting = signal(false);
   protected readonly form = this.formBuilder.nonNullable.group({
     name: ['', Validators.required],
+    username: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9_.-]{3,50}$/)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
   });

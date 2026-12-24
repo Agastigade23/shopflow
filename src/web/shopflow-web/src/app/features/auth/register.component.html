@@ -12,6 +12,13 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label class="form-field">
+        <span>Username</span>
+        <input type="text" formControlName="username" autocomplete="username" placeholder="Choose a username" />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <small>Use 3–50 letters, numbers, dots, underscores or hyphens.</small>
+        }
+      </label>
+      <label class="form-field">
         <span>Your name</span>
         <input type="text" formControlName="name" autocomplete="name" placeholder="Alex Morgan" />
         @if (form.controls.name.touched && form.controls.name.invalid) {

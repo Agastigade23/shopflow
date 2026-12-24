@@ -32,8 +32,20 @@ export class CheckoutComponent {
     country: ['United States', Validators.required],
   });
 
+  protected readonly loadingAddress = signal(true);
+  protected readonly addressLoadError = signal(false);
+
+  constructor() {
+    this.ordersApi.shippingAddress().pipe(finalize(() => this.loadingAddress.set(false))).subscribe({
+      next: (address) => {
+        if (address) this.form.patchValue({ ...address, addressLine2: address.addressLine2 ?? '' });
+      },
+      error: () => this.addressLoadError.set(true),
+    });
+  }
+
   protected placeOrder(): void {
-    if (this.form.invalid || this.submitting() || this.cart.items().length === 0) {
+    if (this.loadingAddress() || this.addressLoadError() || this.form.invalid || this.submitting() || this.cart.items().length === 0) {
       this.form.markAllAsTouched();
       return;
     }

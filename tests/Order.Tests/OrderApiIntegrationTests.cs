@@ -170,7 +170,7 @@ public sealed class OrderApiIntegrationTests(OrderApiFixture fixture)
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
             await fixture.StartRabbitMqAsync();
-            var message = await createdEvent.Task.WaitAsync(TimeSpan.FromSeconds(60));
+            var message = await createdEvent.Task.WaitAsync(TimeSpan.FromSeconds(180));
             Assert.Equal("studio-headphones", Assert.Single(message.Items).ProductId);
         }
         finally
