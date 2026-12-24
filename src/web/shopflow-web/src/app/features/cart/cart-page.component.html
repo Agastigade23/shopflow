@@ -21,17 +21,11 @@
             [attr.data-category]="line.product.category"
             [routerLink]="['/products', line.product.id]"
           >
-            <span aria-hidden="true">{{
-              line.product.category === 'Tech'
-                ? '◉'
-                : line.product.category === 'Travel'
-                  ? '✳'
-                  : line.product.category === 'Outdoors'
-                    ? '↗'
-                    : line.product.category === 'Accessories'
-                      ? '◷'
-                      : '⌂'
-            }}</span>
+            @if (imageFor(line.product); as imageUrl) {
+              <img [src]="imageUrl" [alt]="line.product.name" width="104" height="104" decoding="async" />
+            } @else {
+              <span aria-hidden="true">⌂</span>
+            }
           </a>
           <div class="line-details">
             <a class="line-name" [routerLink]="['/products', line.product.id]">{{

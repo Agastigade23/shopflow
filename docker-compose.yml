@@ -160,24 +160,17 @@ services:
       Messaging__RabbitMqVirtualHost: /
       Messaging__RabbitMqUsername: ${RABBITMQ_DEFAULT_USER:-shopflow}
       Messaging__RabbitMqPassword: ${RABBITMQ_DEFAULT_PASS:-shopflow_dev_only}
-      Notifications__Dummy__EmailEnabled: ${NOTIFICATIONS_DUMMY_EMAIL_ENABLED:-true}
-      Notifications__Dummy__SmsEnabled: ${NOTIFICATIONS_DUMMY_SMS_ENABLED:-true}
-      Notifications__Dummy__EmailDomain: ${NOTIFICATIONS_DUMMY_EMAIL_DOMAIN:-example.test}
-      Notifications__Dummy__SmsNumberPrefix: ${NOTIFICATIONS_DUMMY_SMS_PREFIX:-+1555}
-      Notifications__Dummy__SampleEmail: ${NOTIFICATIONS_DUMMY_SAMPLE_EMAIL:-shopflow-test@example.test}
-      Notifications__Dummy__SampleSmsNumber: ${NOTIFICATIONS_DUMMY_SAMPLE_SMS:-+15550101010}
-      Notifications__Provider: ${NOTIFICATIONS_PROVIDER:-Dummy}
-      Notifications__Brevo__ApiKey: ${BREVO_API_KEY:-}
-      Notifications__Brevo__EmailEndpoint: ${BREVO_EMAIL_ENDPOINT:-https://api.brevo.com/v3/smtp/email}
-      Notifications__Brevo__SmsEndpoint: ${BREVO_SMS_ENDPOINT:-https://api.brevo.com/v3/transactionalSMS/send}
-      Notifications__Brevo__SenderEmail: ${BREVO_SENDER_EMAIL:-}
-      Notifications__Brevo__SenderName: ${BREVO_SENDER_NAME:-ShopFlow}
-      Notifications__Brevo__RecipientEmail: ${BREVO_RECIPIENT_EMAIL:-}
-      Notifications__Brevo__RecipientSmsNumber: ${BREVO_RECIPIENT_SMS:-}
-      Notifications__Brevo__SmsSender: ${BREVO_SMS_SENDER:-ShopFlow}
-      Notifications__Brevo__SmsEnabled: ${BREVO_SMS_ENABLED:-false}
+      ConnectionStrings__NotificationDb: Host=postgres;Port=5432;Database=notifications;Username=${POSTGRES_USER:-shopflow};Password=${POSTGRES_PASSWORD:-shopflow_dev_only}
+      Brevo__ApiKey: ${BREVO_API_KEY:-}
+      Brevo__SenderEmail: ${BREVO_SENDER_EMAIL:-}
+      Twilio__AccountSid: ${TWILIO_ACCOUNT_SID:-}
+      Twilio__AuthToken: ${TWILIO_AUTH_TOKEN:-}
+      Twilio__FromNumber: ${TWILIO_FROM_NUMBER:-}
+      Twilio__TrialMode: ${TWILIO_TRIAL_MODE:-true}
     depends_on:
       rabbitmq:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
 
   postgres:

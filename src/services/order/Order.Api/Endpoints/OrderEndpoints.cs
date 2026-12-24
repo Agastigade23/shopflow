@@ -50,7 +50,8 @@ public static class OrderEndpoints
                         return TypedResults.Unauthorized();
                     }
 
-                    var order = await service.CreateAsync(userId, request, cancellationToken);
+                    var order = await service.CreateAsync(userId, request, cancellationToken,
+                        principal.FindFirst("email")?.Value, principal.FindFirst("phone_number")?.Value);
                     return TypedResults.Created($"/api/orders/{order.Id}", order);
                 })
             .RequireAuthorization()

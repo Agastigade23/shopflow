@@ -10,5 +10,7 @@ public interface IIdentityService
 
     Task<AuthResponse> RefreshAsync(RefreshRequest request, CancellationToken cancellationToken);
 
+    Task<AuthResponse> UpdatePhoneAsync(Guid userId, string? phone, CancellationToken cancellationToken);
+
     Task<UserResponse?> GetUserAsync(Guid userId, CancellationToken cancellationToken);
 }

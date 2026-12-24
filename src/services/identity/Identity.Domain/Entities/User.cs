@@ -25,6 +25,9 @@ public sealed class User
     public string Username { get; private set; } = string.Empty;
     public string NormalizedUsername { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
+    public string? PhoneNumber { get; private set; }
+
+    public void SetPhoneNumber(string? phoneNumber) => PhoneNumber = phoneNumber;
     public string NormalizedEmail { get; private set; } = string.Empty;
     public string PasswordHash { get; private set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; private set; }

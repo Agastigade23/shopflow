@@ -17,6 +17,11 @@ export class AuthApiService {
       .pipe(tap((response) => this.session.startSession(response)));
   }
 
+  updatePhone(phoneNumber: string) {
+    return this.http.put<AuthResponse>(this.config.identityUrl('identity/auth/profile/phone'), { phoneNumber })
+      .pipe(tap((response) => this.session.startSession(response)));
+  }
+
   register(request: RegisterRequest) {
     return this.http
       .post<AuthResponse>(this.config.identityUrl('identity/auth/register'), request)

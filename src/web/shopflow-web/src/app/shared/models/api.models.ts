@@ -11,6 +11,7 @@ export interface Product {
 
 export interface AuthUser {
   username?: string;
+  phoneNumber?: string | null;
   id: string;
   name: string;
   email: string;
@@ -24,6 +25,7 @@ export interface LoginRequest {
 export interface RegisterRequest extends LoginRequest {
   name: string;
   email: string;
+  phoneNumber?: string;
 }
 
 export interface AuthResponse {

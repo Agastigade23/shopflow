@@ -71,6 +71,8 @@ public sealed class JwtSigningKeyProvider : IAccessTokenIssuer, IDisposable
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
         };
+        if (!string.IsNullOrWhiteSpace(user.PhoneNumber))
+            claims = [.. claims, new Claim("phone_number", user.PhoneNumber)];
         var token = new JwtSecurityToken(
             Issuer,
             Audience,

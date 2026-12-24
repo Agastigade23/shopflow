@@ -1,12 +1,16 @@
 using MassTransit;
 using Notification.Application.Abstractions;
+using Notification.Infrastructure.Storage;
 using ShopFlow.Contracts;
 
 namespace Notification.Infrastructure.Messaging;
 
-public sealed class OrderCreatedNotificationConsumer(INotificationService notifications)
-    : IConsumer<OrderCreated>
+public sealed class OrderCreatedNotificationConsumer(
+    INotificationService notifications, OrderNotificationContextStore contexts) : IConsumer<OrderCreated>
 {
-    public Task Consume(ConsumeContext<OrderCreated> context) =>
-        notifications.NotifyAsync(context.Message, context.CancellationToken);
+    public async Task Consume(ConsumeContext<OrderCreated> context)
+    {
+        await contexts.SaveAsync(context.Message, context.CancellationToken);
+        await notifications.NotifyAsync(context.Message, context.CancellationToken);
+    }
 }

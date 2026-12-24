@@ -16,10 +16,12 @@ export class RegisterComponent {
   private readonly router = inject(Router);
 
   protected readonly submitting = signal(false);
+  protected readonly errorMessage = signal('');
   protected readonly form = this.formBuilder.nonNullable.group({
     name: ['', Validators.required],
     username: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9_.-]{3,50}$/)]],
     email: ['', [Validators.required, Validators.email]],
+    phoneNumber: ['', Validators.pattern(/^\+[1-9]\d{7,14}$/)],
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
@@ -29,10 +31,16 @@ export class RegisterComponent {
       return;
     }
 
+    this.errorMessage.set('');
     this.submitting.set(true);
     this.auth
       .register(this.form.getRawValue())
       .pipe(finalize(() => this.submitting.set(false)))
-      .subscribe({ next: () => void this.router.navigateByUrl('/products') });
+      .subscribe({
+        next: () => void this.router.navigateByUrl('/products'),
+        error: (error) => this.errorMessage.set(error.status === 409
+          ? 'This email or username is already registered. Sign in or use different details.'
+          : 'Registration failed. Please try again.'),
+      });
   }
 }

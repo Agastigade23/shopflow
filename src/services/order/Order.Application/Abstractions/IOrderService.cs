@@ -9,5 +9,5 @@ public interface IOrderService
     Task<OrderResponse> CreateAsync(
         Guid userId,
         CreateOrderRequest request,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, string? customerEmail = null, string? customerPhone = null);
 }

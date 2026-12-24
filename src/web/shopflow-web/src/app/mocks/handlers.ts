@@ -204,12 +204,24 @@ export const handlers = [
       id: crypto.randomUUID(),
       name: payload.name.trim(),
       username: payload.username?.trim(),
+      phoneNumber: payload.phoneNumber || null,
       email: payload.email.trim().toLowerCase(),
       password: payload.password,
     };
     users.push(user);
     writeState(usersKey, users);
     return HttpResponse.json(toAuthResponse(user), { status: 201 });
+  }),
+
+  http.put('/api/identity/auth/profile/phone', async ({ request }) => {
+    const user = authenticatedUser(request);
+    if (!user) return problem(401, 'Unauthorized', 'Sign in to update your profile.');
+    const { phoneNumber } = (await request.json()) as { phoneNumber: string };
+    if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) return problem(400, 'Invalid phone', 'Use a number with country code.');
+    const users = readState<MockUser[]>(usersKey, [demoUser]);
+    const updated = { ...user, phoneNumber };
+    writeState(usersKey, users.map((item) => item.id === user.id ? updated : item));
+    return HttpResponse.json(toAuthResponse(updated));
   }),
 
   http.post('/api/identity/auth/login', async ({ request }) => {

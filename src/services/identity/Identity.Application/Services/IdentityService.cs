@@ -32,6 +32,7 @@ public sealed class IdentityService(
         if (await repository.FindByNormalizedUsernameAsync(username.ToUpperInvariant(), cancellationToken) is not null)
             throw new UsernameAlreadyRegisteredException();
         user.SetUsername(username);
+        user.SetPhoneNumber(string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim());
         user.SetPasswordHash(passwordHashing.HashPassword(user, request.Password));
 
         var (rawToken, refreshToken) = CreateRefreshToken(user.Id, now);
@@ -88,6 +89,17 @@ public sealed class IdentityService(
         return CreateResponse(currentToken.User, rawToken, now, replacement.ExpiresAt);
     }
 
+    public async Task<AuthResponse> UpdatePhoneAsync(Guid userId, string? phone, CancellationToken cancellationToken)
+    {
+        if (!await repository.UpdatePhoneAsync(userId, phone, cancellationToken))
+            throw new InvalidCredentialsException();
+        var user = await repository.FindByIdAsync(userId, cancellationToken) ?? throw new InvalidCredentialsException();
+        var now = timeProvider.GetUtcNow();
+        var (rawToken, refreshToken) = CreateRefreshToken(userId, now);
+        await repository.AddRefreshTokenAsync(refreshToken, cancellationToken);
+        return CreateResponse(user, rawToken, now, refreshToken.ExpiresAt);
+    }
+
     public async Task<UserResponse?> GetUserAsync(
         Guid userId,
         CancellationToken cancellationToken)
@@ -133,5 +145,5 @@ public sealed class IdentityService(
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawToken)));
 
     private static AuthUserResponse ToResponse(User user) =>
-        new(user.Id, user.Name, user.Email, user.Username);
+        new(user.Id, user.Name, user.Email, user.Username, user.PhoneNumber);
 }

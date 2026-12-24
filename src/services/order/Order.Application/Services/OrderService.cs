@@ -32,7 +32,7 @@ public sealed class OrderService(
     public async Task<OrderResponse> CreateAsync(
         Guid userId,
         CreateOrderRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, string? customerEmail = null, string? customerPhone = null)
     {
         if (request.Items.Count == 0 || request.Items.Count > 50)
         {
@@ -101,6 +101,18 @@ public sealed class OrderService(
         {
             OrderId = order.Id,
             UserId = order.UserId,
+            CustomerEmail = customerEmail,
+            CustomerPhone = customerPhone,
+            ShippingAddress = new OrderShippingAddress
+            {
+                Name = address.Name,
+                AddressLine1 = address.AddressLine1,
+                AddressLine2 = address.AddressLine2,
+                City = address.City,
+                Region = address.Region,
+                PostalCode = address.PostalCode,
+                Country = address.Country
+            },
             Total = order.Total,
             Currency = order.Currency,
             Items = order.Items.Select(item => new ShopFlow.Contracts.OrderItem

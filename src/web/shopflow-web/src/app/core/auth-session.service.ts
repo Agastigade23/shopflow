@@ -6,6 +6,7 @@ const storageKeys = {
   id: 'shopflow.user-id',
   name: 'shopflow.user-name',
   email: 'shopflow.user-email',
+  phone: 'shopflow.user-phone',
 };
 
 function readSessionValue(key: string): string | null {
@@ -19,13 +20,15 @@ export class AuthSession {
   private readonly nameState = signal(readSessionValue(storageKeys.name));
   private readonly emailState = signal(readSessionValue(storageKeys.email));
 
+  private readonly phoneState = signal(readSessionValue(storageKeys.phone));
+
   readonly token = this.tokenState.asReadonly();
   readonly isAuthenticated = computed(() => Boolean(this.tokenState()));
   readonly user = computed<AuthUser | null>(() => {
     const id = this.userIdState();
     const name = this.nameState();
     const email = this.emailState();
-    return id && name && email ? { id, name, email } : null;
+    return id && name && email ? { id, name, email, phoneNumber: this.phoneState() } : null;
   });
 
   startSession(response: AuthResponse): void {
@@ -33,12 +36,15 @@ export class AuthSession {
     this.userIdState.set(response.user.id);
     this.nameState.set(response.user.name);
     this.emailState.set(response.user.email);
+    this.phoneState.set(response.user.phoneNumber ?? null);
 
     if (typeof window !== 'undefined') {
       window.sessionStorage.setItem(storageKeys.token, response.accessToken);
       window.sessionStorage.setItem(storageKeys.id, response.user.id);
       window.sessionStorage.setItem(storageKeys.name, response.user.name);
       window.sessionStorage.setItem(storageKeys.email, response.user.email);
+      if (response.user.phoneNumber) window.sessionStorage.setItem(storageKeys.phone, response.user.phoneNumber);
+      else window.sessionStorage.removeItem(storageKeys.phone);
     }
   }
 
@@ -47,6 +53,7 @@ export class AuthSession {
     this.userIdState.set(null);
     this.nameState.set(null);
     this.emailState.set(null);
+    this.phoneState.set(null);
 
     if (typeof window !== 'undefined') {
       Object.values(storageKeys).forEach((key) => window.sessionStorage.removeItem(key));

@@ -18,6 +18,10 @@ public sealed class IdentityRepository(IdentityDbContext dbContext) : IIdentityR
         dbContext.Users.AsNoTracking()
             .SingleOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
 
+    public async Task<bool> UpdatePhoneAsync(Guid userId, string? phone, CancellationToken cancellationToken) =>
+        await dbContext.Users.Where(user => user.Id == userId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.PhoneNumber, phone), cancellationToken) == 1;
+
     public Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken) =>
         dbContext.Users.AsNoTracking()
             .SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);

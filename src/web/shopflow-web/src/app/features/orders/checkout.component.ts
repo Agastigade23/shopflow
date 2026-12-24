@@ -3,9 +3,10 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { AuthApiService } from '../auth/auth-api.service';
 import { CartStore } from '../cart/cart.store';
 import { AuthSession } from '../../core/auth-session.service';
-import { CreateOrderRequest } from '../../shared/models/api.models';
+import { CreateOrderRequest, Order } from '../../shared/models/api.models';
 import { OrdersApiService } from './orders-api.service';
 
 @Component({
@@ -19,11 +20,14 @@ export class CheckoutComponent {
   private readonly ordersApi = inject(OrdersApiService);
   private readonly router = inject(Router);
   private readonly session = inject(AuthSession);
+  private readonly auth = inject(AuthApiService);
 
   protected readonly cart = inject(CartStore);
   protected readonly submitting = signal(false);
+  protected readonly errorMessage = signal('');
   protected readonly form = this.formBuilder.nonNullable.group({
     name: [this.session.user()?.name ?? '', Validators.required],
+    phoneNumber: [this.session.user()?.phoneNumber ?? '', [Validators.required, Validators.pattern(/^\+[1-9]\d{7,14}$/)]],
     addressLine1: ['', Validators.required],
     addressLine2: [''],
     city: ['', Validators.required],
@@ -50,7 +54,7 @@ export class CheckoutComponent {
       return;
     }
 
-    const values = this.form.getRawValue();
+    const { phoneNumber, ...values } = this.form.getRawValue();
     const request: CreateOrderRequest = {
       items: this.cart.items().map(({ product, quantity }) => ({
         productId: product.id,
@@ -59,15 +63,31 @@ export class CheckoutComponent {
       shippingAddress: values,
     };
 
+    this.errorMessage.set('');
     this.submitting.set(true);
-    this.ordersApi
-      .create(request)
-      .pipe(finalize(() => this.submitting.set(false)))
-      .subscribe({
-        next: (order) => {
-          this.cart.clear();
-          void this.router.navigate(['/orders', order.id]);
-        },
-      });
+    if (phoneNumber === this.session.user()?.phoneNumber) {
+      this.placeOrderRequest(request);
+      return;
+    }
+
+    this.auth.updatePhone(phoneNumber).subscribe({
+      next: () => this.placeOrderRequest(request),
+      error: () => {
+        this.submitting.set(false);
+        this.errorMessage.set('Could not save your profile. Please try again.');
+      },
+    });
+  }
+
+  private placeOrderRequest(request: CreateOrderRequest): void {
+    this.ordersApi.create(request).pipe(
+      finalize(() => this.submitting.set(false)),
+    ).subscribe({
+      next: (order: Order) => {
+        this.cart.clear();
+        void this.router.navigate(['/orders', order.id]);
+      },
+      error: () => this.errorMessage.set('Could not place the order. Please try again.'),
+    });
   }
 }

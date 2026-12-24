@@ -1,4 +1,5 @@
 using MassTransit;
+using Npgsql;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Notification.Application.Abstractions;
@@ -15,6 +16,12 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var connectionString = configuration.GetConnectionString("NotificationDb")
+            ?? throw new InvalidOperationException("ConnectionStrings:NotificationDb is required.");
+        services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
+        services.AddSingleton<PostgresNotificationDeliveryStore>();
+        services.AddSingleton<OrderNotificationContextStore>();
+        services.AddHostedService<NotificationDatabaseInitializer>();
         services.AddMemoryCache();
         services.AddSingleton<IProcessedEventStore, InMemoryProcessedEventStore>();
         services.AddHttpClient();

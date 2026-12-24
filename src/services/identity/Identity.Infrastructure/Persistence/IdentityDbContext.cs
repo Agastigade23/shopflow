@@ -18,6 +18,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             entity.Property(user => user.Username).HasMaxLength(254).IsRequired();
             entity.Property(user => user.NormalizedUsername).HasMaxLength(254).IsRequired();
             entity.HasIndex(user => user.NormalizedUsername).IsUnique().HasDatabaseName("ux_users_normalized_username");
+            entity.Property(user => user.PhoneNumber).HasMaxLength(16);
             entity.Property(user => user.Email).HasMaxLength(254).IsRequired();
             entity.Property(user => user.NormalizedEmail).HasMaxLength(254).IsRequired();
             entity.Property(user => user.PasswordHash).IsRequired();
