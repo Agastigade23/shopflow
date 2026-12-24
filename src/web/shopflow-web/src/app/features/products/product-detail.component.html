@@ -7,8 +7,12 @@
 } @else if (product(); as item) {
   <section class="detail-layout">
     <div class="detail-art" [attr.data-category]="item.category">
-      @if (item.imageUrl) {
-        <img [src]="item.imageUrl" [alt]="item.name" />
+      @if (imageFor(item); as imageUrl) {
+        @if (!brokenImage()) {
+          <img [src]="imageUrl" [alt]="item.name" (error)="imageFailed()" />
+        } @else {
+          <span class="detail-mark" aria-hidden="true">{{ visual(item.category) }}</span>
+        }
       } @else {
         <span class="detail-mark" aria-hidden="true">{{ visual(item.category) }}</span>
       }

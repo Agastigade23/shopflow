@@ -10,10 +10,14 @@
     >
   </div>
   <div class="hero-art" aria-hidden="true">
-    <span class="sun-disc"></span>
-    <span class="hero-object hero-object--one">⌂</span>
+    <span class="sun-disc sun-disc--back"></span>
+    <span class="sun-disc sun-disc--front"></span>
+    <svg class="hero-product" viewBox="0 0 240 280" role="presentation">
+      <path d="M46 112 120 48l75 64-18 139H64Z" fill="#aabda8" stroke="#315640" stroke-width="7" stroke-linejoin="round" />
+      <path d="m99 118 21-20 22 20v46H99Z" fill="#d8ddcf" stroke="#315640" stroke-width="7" stroke-linejoin="round" />
+    </svg>
+    <span class="hero-object hero-object--one">✦</span>
     <span class="hero-object hero-object--two">◉</span>
-    <span class="hero-object hero-object--three">✳</span>
     <span class="hero-art-caption">MADE FOR THE MOMENT</span>
   </div>
 </section>
@@ -72,8 +76,17 @@
             [attr.data-category]="product.category"
             [routerLink]="['/products', product.id]"
           >
-            @if (product.imageUrl) {
-              <img [src]="product.imageUrl" [alt]="product.name" loading="lazy" />
+            @if (imageFor(product); as imageUrl) {
+              @if (!brokenImages().has(product.id)) {
+                <img
+                  [src]="imageUrl"
+                  [alt]="product.name"
+                  loading="lazy"
+                  (error)="imageFailed(product.id)"
+                />
+              } @else {
+                <span class="product-mark" aria-hidden="true">{{ visual(product.category) }}</span>
+              }
             } @else {
               <span class="product-mark" aria-hidden="true">{{ visual(product.category) }}</span>
             }

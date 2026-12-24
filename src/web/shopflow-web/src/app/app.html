@@ -21,7 +21,10 @@
         <a class="text-button sign-in" routerLink="/auth/login">Sign in</a>
       }
       <a class="cart-link" routerLink="/cart" aria-label="Shopping bag">
-        <span class="bag-icon" aria-hidden="true">⌑</span>
+        <svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5.5 8.5h13l1 11h-15l1-11Z" />
+          <path d="M8.5 9V6.8a3.5 3.5 0 0 1 7 0V9" />
+        </svg>
         <span>Bag</span>
         @if (cart.itemCount(); as count) {
           <span class="cart-count">{{ count }}</span>
