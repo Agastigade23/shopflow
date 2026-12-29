@@ -86,7 +86,7 @@ In GitHub open **Repository → Settings → Environments → New environment** 
 
 | Secret | Value |
 | --- | --- |
-| `AZURE_VM_HOST` | VM public DNS name or IP |
+| `AZURE_VM_HOST` | Bare VM public DNS name or IP, for example `shopflow-vm.example.com` or `203.0.113.10` |
 | `AZURE_VM_USER` | SSH username |
 | `AZURE_VM_SSH_KEY` | Entire dedicated private key file |
 | `AZURE_VM_KNOWN_HOSTS` | Verified host-key line from the previous step |

@@ -57,7 +57,24 @@ jobs:
           VM_HOST: ${{ secrets.AZURE_VM_HOST }}
           VM_USER: ${{ secrets.AZURE_VM_USER }}
         run: |
-          test -n "$VM_HOST" && test -n "$VM_USER"
+          VM_HOST="${VM_HOST#"${VM_HOST%%[![:space:]]*}"}"
+          VM_HOST="${VM_HOST%"${VM_HOST##*[![:space:]]}"}"
+          VM_USER="${VM_USER#"${VM_USER%%[![:space:]]*}"}"
+          VM_USER="${VM_USER%"${VM_USER##*[![:space:]]}"}"
+          if [[ "$VM_HOST" == ssh://* ]]; then
+            VM_HOST="${VM_HOST#ssh://}"
+          fi
+          VM_HOST="${VM_HOST%%/*}"
+          [[ -n "$VM_HOST" ]] || { echo "AZURE_VM_HOST is missing."; exit 1; }
+          [[ -n "$VM_USER" ]] || { echo "AZURE_VM_USER is missing."; exit 1; }
+          [[ "$VM_HOST" =~ ^[A-Za-z0-9.-]+$ ]] || {
+            echo "AZURE_VM_HOST must be a bare DNS name or IP address, not a URL or SSH target."
+            exit 1
+          }
+          [[ "$VM_USER" =~ ^[A-Za-z0-9_.-]+$ ]] || {
+            echo "AZURE_VM_USER contains invalid characters."
+            exit 1
+          }
           opts=(-i ~/.ssh/shopflow_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30)
           target="$VM_USER@$VM_HOST"
           scp "${opts[@]}" deployment.tar.gz "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz"
