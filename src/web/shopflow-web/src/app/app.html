@@ -15,8 +15,39 @@
     <div class="header-actions">
       @if (session.user(); as user) {
         <a class="mobile-orders" routerLink="/orders">Orders</a>
-        <span class="welcome">Hi, {{ user.name }}</span>
-        <button class="text-button sign-out" type="button" (click)="signOut()">Sign out</button>
+        <div class="account-menu">
+          <button
+            class="account-trigger"
+            type="button"
+            [attr.aria-expanded]="accountMenuOpen()"
+            aria-controls="account-dropdown"
+            aria-haspopup="menu"
+            (click)="toggleAccountMenu()"
+          >
+            <span>Hi, {{ user.name }}</span>
+            <svg class="account-chevron" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          @if (accountMenuOpen()) {
+            <div id="account-dropdown" class="account-dropdown" role="menu">
+              <a role="menuitem" routerLink="/account" (click)="closeAccountMenu()">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m4 20 4.2-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z" />
+                  <path d="m14.8 6.3 3 3" />
+                </svg>
+                Update profile
+              </a>
+              <button role="menuitem" type="button" (click)="signOut()">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 5H5v14h5" />
+                  <path d="m14 8 4 4-4 4M18 12H9" />
+                </svg>
+                Sign out
+              </button>
+            </div>
+          }
+        </div>
       } @else {
         <a class="text-button sign-in" routerLink="/auth/login">Sign in</a>
       }

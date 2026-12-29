@@ -1,0 +1,108 @@
+:host {
+  display: block;
+}
+
+.account-page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.account-card {
+  padding: clamp(28px, 6vw, 56px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+
+.account-intro {
+  margin: 0 0 30px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+form,
+label {
+  display: grid;
+  gap: 10px;
+}
+
+form {
+  gap: 19px;
+}
+
+label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #d4d5cf;
+  border-radius: 7px;
+  outline: none;
+  background: #fbfbf8;
+  color: var(--ink);
+}
+
+input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(50, 107, 83, 0.12);
+}
+
+small {
+  color: #9d3f2c;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+button {
+  margin-top: 8px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.success-message,
+.error-message {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.success-message {
+  background: #edf5ef;
+  color: #28583f;
+}
+
+.error-message {
+  background: #f8ece8;
+  color: #9d3f2c;
+}

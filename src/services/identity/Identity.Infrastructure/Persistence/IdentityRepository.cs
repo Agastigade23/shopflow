@@ -18,9 +18,36 @@ public sealed class IdentityRepository(IdentityDbContext dbContext) : IIdentityR
         dbContext.Users.AsNoTracking()
             .SingleOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
 
-    public async Task<bool> UpdatePhoneAsync(Guid userId, string? phone, CancellationToken cancellationToken) =>
-        await dbContext.Users.Where(user => user.Id == userId)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.PhoneNumber, phone), cancellationToken) == 1;
+    public async Task<bool> UpdateProfileAsync(
+        Guid userId,
+        string name,
+        string username,
+        string email,
+        string normalizedEmail,
+        string? phone,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await dbContext.Users.Where(user => user.Id == userId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(user => user.Name, name)
+                    .SetProperty(user => user.Username, username)
+                    .SetProperty(user => user.NormalizedUsername, username.ToUpperInvariant())
+                    .SetProperty(user => user.Email, email)
+                    .SetProperty(user => user.NormalizedEmail, normalizedEmail)
+                    .SetProperty(user => user.PhoneNumber, phone), cancellationToken) == 1;
+        }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "ux_users_normalized_username"
+            })
+        {
+            throw new UsernameAlreadyRegisteredException();
+        }
+    }
 
     public Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken) =>
         dbContext.Users.AsNoTracking()

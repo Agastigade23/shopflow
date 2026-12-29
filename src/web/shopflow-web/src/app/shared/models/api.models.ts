@@ -24,8 +24,15 @@ export interface LoginRequest {
 
 export interface RegisterRequest extends LoginRequest {
   name: string;
+  email?: string;
+  phoneNumber?: string | null;
+}
+
+export interface UpdateProfileRequest {
+  name: string;
+  username: string;
   email: string;
-  phoneNumber?: string;
+  phoneNumber?: string | null;
 }
 
 export interface AuthResponse {
@@ -35,6 +42,14 @@ export interface AuthResponse {
   refreshToken?: string;
   expiresIn?: number;
   refreshTokenExpiresAt?: string;
+}
+
+export interface UserProfileResponse {
+  id: string;
+  name: string;
+  email: string;
+  username: string;
+  phoneNumber?: string | null;
 }
 
 export interface ShippingAddress {

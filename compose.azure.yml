@@ -1,0 +1,61 @@
+# Build with this file on GitHub Actions and deploy with the same image tag on the VM.
+services:
+  gateway:
+    image: shopflow-gateway:${SHOPFLOW_IMAGE_TAG:-local}
+    pull_policy: never
+  identity:
+    image: shopflow-identity:${SHOPFLOW_IMAGE_TAG:-local}
+    pull_policy: never
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+      Jwt__SigningKeyPath: /run/secrets/shopflow-jwt.pem
+    volumes:
+      - type: bind
+        source: /opt/shopflow/shared/jwt-private.pem
+        target: /run/secrets/shopflow-jwt.pem
+        read_only: true
+        bind:
+          create_host_path: false
+  catalog:
+    image: shopflow-catalog:${SHOPFLOW_IMAGE_TAG:-local}
+    pull_policy: never
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+  order:
+    image: shopflow-order:${SHOPFLOW_IMAGE_TAG:-local}
+    pull_policy: never
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+  payment:
+    image: shopflow-payment:${SHOPFLOW_IMAGE_TAG:-local}
+    pull_policy: never
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+  notification:
+    image: shopflow-notification:${SHOPFLOW_IMAGE_TAG:-local}
+    pull_policy: never
+  web:
+    image: shopflow-web:${SHOPFLOW_IMAGE_TAG:-local}
+    pull_policy: never
+    build:
+      context: ./src/web/shopflow-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080"
+    volumes:
+      - ./infra/azure/frontend-config.json:/usr/share/nginx/html/assets/config.json:ro
+    depends_on:
+      gateway:
+        condition: service_healthy
+  postgres:
+    volumes:
+      - type: bind
+        source: /opt/shopflow/shared/postgres-init
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+        bind:
+          create_host_path: false

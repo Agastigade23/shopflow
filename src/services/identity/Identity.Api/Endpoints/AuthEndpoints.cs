@@ -59,12 +59,29 @@ public static class AuthEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
-        auth.MapPut("/profile/phone", async (ClaimsPrincipal principal, UpdatePhoneRequest request,
-            IIdentityService identity, CancellationToken cancellationToken) =>
-        {
-            if (!Guid.TryParse(principal.FindFirst("sub")?.Value, out var userId)) return Results.Unauthorized();
-            return Results.Ok(await identity.UpdatePhoneAsync(userId, request.PhoneNumber, cancellationToken));
-        }).RequireAuthorization();
+        auth.MapPut(
+                "/profile",
+                async Task<Results<Ok<AuthResponse>, UnauthorizedHttpResult>>(
+                    ClaimsPrincipal principal,
+                    UpdateProfileRequest request,
+                    IIdentityService identity,
+                    CancellationToken cancellationToken) =>
+                {
+                    if (!Guid.TryParse(principal.FindFirst("sub")?.Value, out var userId))
+                    {
+                        return TypedResults.Unauthorized();
+                    }
+
+                    var response = await identity.UpdateProfileAsync(userId, request, cancellationToken);
+                    return TypedResults.Ok(response);
+                })
+            .RequireAuthorization()
+            .WithName("UpdateProfile")
+            .WithSummary("Update the authenticated account")
+            .WithDescription("Updates the account name, username, and phone number.")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         auth.MapGet(
                 "/me",

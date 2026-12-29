@@ -7,7 +7,14 @@ public interface IIdentityRepository
     Task<User?> FindByNormalizedUsernameAsync(string username, CancellationToken cancellationToken);
     Task<User?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken);
 
-    Task<bool> UpdatePhoneAsync(Guid userId, string? phone, CancellationToken cancellationToken);
+    Task<bool> UpdateProfileAsync(
+        Guid userId,
+        string name,
+        string username,
+        string email,
+        string normalizedEmail,
+        string? phone,
+        CancellationToken cancellationToken);
     Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken);
 
     Task CreateUserAsync(User user, RefreshToken refreshToken, CancellationToken cancellationToken);

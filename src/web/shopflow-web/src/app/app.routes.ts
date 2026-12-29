@@ -13,6 +13,12 @@ export const routes: Routes = [
       import('./features/auth/register.component').then((m) => m.RegisterComponent),
   },
   {
+    path: 'account',
+    canActivate: [requireAuthentication],
+    loadComponent: () =>
+      import('./features/auth/account.component').then((m) => m.AccountComponent),
+  },
+  {
     path: 'products',
     loadComponent: () =>
       import('./features/products/product-list.component').then((m) => m.ProductListComponent),

@@ -35,11 +35,15 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<CatalogDbContext>()
         .Database.MigrateAsync();
+}
+
+if (app.Environment.IsDevelopment())
+{
     app.MapOpenApi();
 }
 

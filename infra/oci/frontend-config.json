@@ -1,0 +1,6 @@
+{
+  "apiBaseUrl": "/api",
+  "catalogApiBaseUrl": "/api",
+  "identityApiBaseUrl": "/api",
+  "enableMocks": false
+}

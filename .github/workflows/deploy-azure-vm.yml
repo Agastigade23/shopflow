@@ -1,0 +1,65 @@
+name: Deploy ShopFlow to Azure VM
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_migrations:
+        description: Apply database migrations for this deployment
+        type: boolean
+        required: true
+        default: false
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shopflow-azure-vm
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.AZURE_AUTO_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment: azure-vm
+    timeout-minutes: 90
+    env:
+      SHOPFLOW_IMAGE_TAG: ${{ github.sha }}
+      SHOPFLOW_APPLY_MIGRATIONS: ${{ inputs.apply_migrations || false }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build application images
+        run: |
+          docker compose -f docker-compose.yml -f compose.azure.yml build gateway identity catalog order payment notification web
+      - name: Package images and deployment files
+        run: |
+          docker save \
+            "shopflow-gateway:$SHOPFLOW_IMAGE_TAG" "shopflow-identity:$SHOPFLOW_IMAGE_TAG" \
+            "shopflow-catalog:$SHOPFLOW_IMAGE_TAG" "shopflow-order:$SHOPFLOW_IMAGE_TAG" \
+            "shopflow-payment:$SHOPFLOW_IMAGE_TAG" "shopflow-notification:$SHOPFLOW_IMAGE_TAG" \
+            "shopflow-web:$SHOPFLOW_IMAGE_TAG" | gzip > images.tar.gz
+          tar -czf deployment.tar.gz docker-compose.yml compose.azure.yml infra/azure infra/postgres/init scripts/azure-deploy.sh src
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.AZURE_VM_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/shopflow_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/shopflow_deploy ~/.ssh/known_hosts
+      - name: Deploy over SSH
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USER: ${{ secrets.AZURE_VM_USER }}
+        run: |
+          test -n "$VM_HOST" && test -n "$VM_USER"
+          opts=(-i ~/.ssh/shopflow_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30)
+          target="$VM_USER@$VM_HOST"
+          scp "${opts[@]}" deployment.tar.gz "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz"
+          scp "${opts[@]}" images.tar.gz "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"
+          ssh "${opts[@]}" "$target" "mkdir -p /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && tar -xzf /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz -C /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && bash /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG/scripts/azure-deploy.sh $SHOPFLOW_IMAGE_TAG $SHOPFLOW_APPLY_MIGRATIONS /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"

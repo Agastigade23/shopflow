@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { tap } from 'rxjs';
-import { AuthResponse, LoginRequest, RegisterRequest } from '../../shared/models/api.models';
+import {
+  AuthResponse,
+  LoginRequest,
+  RegisterRequest,
+  UpdateProfileRequest,
+  UserProfileResponse,
+} from '../../shared/models/api.models';
 import { AuthSession } from '../../core/auth-session.service';
 import { RuntimeConfigService } from '../../core/runtime-config.service';
 
@@ -17,9 +23,13 @@ export class AuthApiService {
       .pipe(tap((response) => this.session.startSession(response)));
   }
 
-  updatePhone(phoneNumber: string) {
-    return this.http.put<AuthResponse>(this.config.identityUrl('identity/auth/profile/phone'), { phoneNumber })
+  updateProfile(request: UpdateProfileRequest) {
+    return this.http.put<AuthResponse>(this.config.identityUrl('identity/auth/profile'), request)
       .pipe(tap((response) => this.session.startSession(response)));
+  }
+
+  currentProfile() {
+    return this.http.get<UserProfileResponse>(this.config.identityUrl('identity/auth/me'));
   }
 
   register(request: RegisterRequest) {

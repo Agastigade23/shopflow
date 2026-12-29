@@ -1,0 +1,36 @@
+# Use together with docker-compose.yml. Secrets live outside the repository.
+services:
+  identity:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+    volumes:
+      - type: bind
+        source: ${SHOPFLOW_JWT_KEY_FILE:?Set SHOPFLOW_JWT_KEY_FILE in .env}
+        target: /run/secrets/shopflow-jwt.pem
+        read_only: true
+        bind:
+          create_host_path: false
+  catalog:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+  order:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+  payment:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__ApplyMigrations: ${SHOPFLOW_APPLY_MIGRATIONS:-false}
+  web:
+    build:
+      context: ./src/web/shopflow-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080"
+    volumes:
+      - ./infra/oci/frontend-config.json:/usr/share/nginx/html/assets/config.json:ro
+    depends_on:
+      gateway:
+        condition: service_healthy

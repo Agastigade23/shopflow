@@ -1,0 +1,19 @@
+# Optional public HTTPS. Add this file only after DNS and firewall setup.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${SHOPFLOW_DOMAIN:?Set SHOPFLOW_DOMAIN in .env}", "--to", "web:8080"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

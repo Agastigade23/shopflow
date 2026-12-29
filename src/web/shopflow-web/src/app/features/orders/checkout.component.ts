@@ -65,12 +65,19 @@ export class CheckoutComponent {
 
     this.errorMessage.set('');
     this.submitting.set(true);
-    if (phoneNumber === this.session.user()?.phoneNumber) {
+    const currentUser = this.session.user();
+    const profileChanged = phoneNumber !== (currentUser?.phoneNumber ?? '');
+    if (!profileChanged) {
       this.placeOrderRequest(request);
       return;
     }
 
-    this.auth.updatePhone(phoneNumber).subscribe({
+    this.auth.updateProfile({
+      name: values.name,
+      username: currentUser?.username ?? values.name.toLowerCase().replace(/[^a-z0-9_.-]+/g, '-'),
+      email: currentUser?.email ?? '',
+      phoneNumber,
+    }).subscribe({
       next: () => this.placeOrderRequest(request),
       error: () => {
         this.submitting.set(false);

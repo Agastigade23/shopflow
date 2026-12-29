@@ -89,9 +89,23 @@ public sealed class IdentityService(
         return CreateResponse(currentToken.User, rawToken, now, replacement.ExpiresAt);
     }
 
-    public async Task<AuthResponse> UpdatePhoneAsync(Guid userId, string? phone, CancellationToken cancellationToken)
+    public async Task<AuthResponse> UpdateProfileAsync(
+        Guid userId,
+        UpdateProfileRequest request,
+        CancellationToken cancellationToken)
     {
-        if (!await repository.UpdatePhoneAsync(userId, phone, cancellationToken))
+        var name = request.Name.Trim();
+        var username = request.Username.Trim();
+        var email = request.Email.Trim().ToLowerInvariant();
+        var normalizedEmail = email.ToUpperInvariant();
+        if (!await repository.UpdateProfileAsync(
+                userId,
+                name,
+                username,
+                email,
+                normalizedEmail,
+                request.PhoneNumber,
+                cancellationToken))
             throw new InvalidCredentialsException();
         var user = await repository.FindByIdAsync(userId, cancellationToken) ?? throw new InvalidCredentialsException();
         var now = timeProvider.GetUtcNow();
@@ -105,7 +119,9 @@ public sealed class IdentityService(
         CancellationToken cancellationToken)
     {
         var user = await repository.FindByIdAsync(userId, cancellationToken);
-        return user is null ? null : new UserResponse(user.Id, user.Name, user.Email);
+        return user is null
+            ? null
+            : new UserResponse(user.Id, user.Name, user.Email, user.Username, user.PhoneNumber);
     }
 
     private AuthResponse CreateResponse(
