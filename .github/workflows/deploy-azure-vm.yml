@@ -79,4 +79,4 @@ jobs:
           target="$VM_USER@$VM_HOST"
           scp "${opts[@]}" deployment.tar.gz "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz"
           scp "${opts[@]}" images.tar.gz "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"
-          ssh "${opts[@]}" "$target" "mkdir -p /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && tar -xzf /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz -C /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && bash /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG/scripts/azure-deploy.sh $SHOPFLOW_IMAGE_TAG $SHOPFLOW_APPLY_MIGRATIONS /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"
+          ssh "${opts[@]}" "$target" "sudo -n mkdir -p /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && sudo -n tar -xzf /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz -C /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && sudo -n bash /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG/scripts/azure-deploy.sh $SHOPFLOW_IMAGE_TAG $SHOPFLOW_APPLY_MIGRATIONS /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"
