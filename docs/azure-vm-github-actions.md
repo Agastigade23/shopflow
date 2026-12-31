@@ -90,8 +90,8 @@ In GitHub open **Repository → Settings → Environments → New environment** 
 | `AZURE_VM_USER` | SSH username |
 | `AZURE_VM_SSH_KEY` | Entire dedicated private key file |
 | `AZURE_VM_KNOWN_HOSTS` | Verified host-key line from the previous step |
-| `AZURE_VM_ENV_CONTENT` | Optional. Existing `/opt/shopflow/shared/.env` contents for an existing ShopFlow installation |
-| `AZURE_VM_JWT_PRIVATE_KEY` | Optional. Existing `/opt/shopflow/shared/jwt-private.pem` contents for an existing ShopFlow installation |
+| `AZURE_VM_ENV_CONTENT` | Optional. Existing `/opt/shopflow/shared/.env` contents for an existing ShopFlow installation. If both the secret and shared file are missing, bootstrap tries to recover matching credentials from existing `shopflow` containers. |
+| `AZURE_VM_JWT_PRIVATE_KEY` | Optional. Existing `/opt/shopflow/shared/jwt-private.pem` contents for an existing ShopFlow installation. If both the secret and shared file are missing, bootstrap tries to recover the key from the existing identity container. |
 
 Restrict the environment to the deployment branch and optionally require approval. Never commit keys or `.env`. GitHub secrets are entered in the GitHub settings UI.
 
