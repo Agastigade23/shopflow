@@ -56,7 +56,14 @@ jobs:
         env:
           VM_HOST: ${{ secrets.AZURE_VM_HOST }}
           VM_USER: ${{ secrets.AZURE_VM_USER }}
+          AZURE_VM_ENV_CONTENT: ${{ secrets.AZURE_VM_ENV_CONTENT }}
+          AZURE_VM_JWT_PRIVATE_KEY: ${{ secrets.AZURE_VM_JWT_PRIVATE_KEY }}
         run: |
+          umask 077
+          cleanup_seeds() {
+            rm -f /tmp/shopflow-env /tmp/shopflow-jwt.pem
+          }
+          trap cleanup_seeds EXIT
           VM_HOST="${VM_HOST#"${VM_HOST%%[![:space:]]*}"}"
           VM_HOST="${VM_HOST%"${VM_HOST##*[![:space:]]}"}"
           VM_USER="${VM_USER#"${VM_USER%%[![:space:]]*}"}"
@@ -79,4 +86,22 @@ jobs:
           target="$VM_USER@$VM_HOST"
           scp "${opts[@]}" deployment.tar.gz "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz"
           scp "${opts[@]}" images.tar.gz "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"
-          ssh "${opts[@]}" "$target" "sudo -n mkdir -p /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && sudo -n tar -xzf /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz -C /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && sudo -n bash /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG/scripts/azure-vm-bootstrap.sh $SHOPFLOW_IMAGE_TAG && sudo -n bash /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG/scripts/azure-deploy.sh $SHOPFLOW_IMAGE_TAG $SHOPFLOW_APPLY_MIGRATIONS /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"
+          env_seed=""
+          jwt_seed=""
+          if [[ -n "$AZURE_VM_ENV_CONTENT" ]]; then
+            printf '%s\n' "$AZURE_VM_ENV_CONTENT" > /tmp/shopflow-env
+            chmod 600 /tmp/shopflow-env
+            scp "${opts[@]}" /tmp/shopflow-env "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-env"
+            ssh "${opts[@]}" "$target" "sudo -n chmod 600 /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-env"
+            env_seed="/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-env"
+            rm -f /tmp/shopflow-env
+          fi
+          if [[ -n "$AZURE_VM_JWT_PRIVATE_KEY" ]]; then
+            printf '%s\n' "$AZURE_VM_JWT_PRIVATE_KEY" > /tmp/shopflow-jwt.pem
+            chmod 600 /tmp/shopflow-jwt.pem
+            scp "${opts[@]}" /tmp/shopflow-jwt.pem "$target:/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-jwt.pem"
+            ssh "${opts[@]}" "$target" "sudo -n chmod 600 /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-jwt.pem"
+            jwt_seed="/tmp/shopflow-$SHOPFLOW_IMAGE_TAG-jwt.pem"
+            rm -f /tmp/shopflow-jwt.pem
+          fi
+          ssh "${opts[@]}" "$target" "sudo -n mkdir -p /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && sudo -n tar -xzf /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-deploy.tar.gz -C /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG && sudo -n bash /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG/scripts/azure-vm-bootstrap.sh $SHOPFLOW_IMAGE_TAG '$env_seed' '$jwt_seed'; result=\$?; sudo -n rm -f /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-env /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-jwt.pem; [[ \$result -eq 0 ]] || exit \$result; sudo -n bash /opt/shopflow/releases/$SHOPFLOW_IMAGE_TAG/scripts/azure-deploy.sh $SHOPFLOW_IMAGE_TAG $SHOPFLOW_APPLY_MIGRATIONS /tmp/shopflow-$SHOPFLOW_IMAGE_TAG-images.tar.gz"
